@@ -76,6 +76,7 @@ svg.verif{width:18px;height:18px;fill:#1759d6;stroke:none;margin-left:4px}svg.ve
 nav button{font-size:12px}
 .auth{max-width:380px;margin:auto;min-height:calc(100vh - 240px);min-height:calc(100dvh - 240px);display:flex;flex-direction:column;justify-content:center;text-align:center}
 .auth input{text-align:center}
+.spon-tag{display:inline-block;background:#1759d6;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:2px 10px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -90,7 +91,7 @@ nav button{font-size:12px}
 <div id="msg" role="status"></div>
 
 <script type="application/json" id="config">
-{"devise":"$","categories":["Outils à main","Électroportatif","Construction","Jardinage","Mécanique","Autre"]}
+{"devise":"AR","categories":["Outils à main","Électroportatif","Construction","Jardinage","Mécanique","Autre"]}
 </script>
 
 <script>
@@ -186,6 +187,7 @@ setInterval(async () => {
 }, 30000);
 
 async function preparer(){
+  await sql('CREATE TABLE IF NOT EXISTS sponsors(article TEXT PRIMARY KEY)');
   await sql('CREATE TABLE IF NOT EXISTS commandes(id TEXT PRIMARY KEY, article TEXT, acheteur TEXT, vendeur TEXT, titre TEXT, numero TEXT, lieu TEXT, lu TEXT)');
   await sql('CREATE TABLE IF NOT EXISTS couvertures(email TEXT PRIMARY KEY, image TEXT)');
   await sql('CREATE TABLE IF NOT EXISTS verifies(email TEXT PRIMARY KEY)');
@@ -226,7 +228,7 @@ function redessiner(){
 
 async function charger(){
   profil = session ? (await sql('SELECT u.*, v.email AS verifie FROM (SELECT email,nom,numero,lieu,bio,avatar FROM users WHERE email=?) u LEFT JOIN verifies v ON v.email=u.email', [session]))[0] : null;
-  if (profil) articles = await sql('SELECT a.*, u.nom AS vendeur, v.email AS verifie FROM articles a LEFT JOIN users u ON u.email=a.auteur LEFT JOIN verifies v ON v.email=a.auteur ORDER BY a.id DESC LIMIT 50');
+  if (profil) articles = await sql('SELECT a.*, u.nom AS vendeur, v.email AS verifie, sp.article AS sponsor FROM articles a LEFT JOIN users u ON u.email=a.auteur LEFT JOIN verifies v ON v.email=a.auteur LEFT JOIN sponsors sp ON sp.article=a.id ORDER BY sp.article IS NULL, a.id DESC LIMIT 50');
   if (profil){
     await chargerCommandes();
     couverture = (await sql('SELECT image FROM couvertures WHERE email=?', [session]))[0]?.image || '';
@@ -284,6 +286,7 @@ function carte(a){
   return `<article class="article">
     ${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.titre)}">` : ''}
     <div>
+      ${a.sponsor ? '<span class="spon-tag">Sponsorisé</span>' : ''}
       <h3>${esc(a.titre)}</h3>
       <span class="prix">${esc(a.prix)} ${CFG.devise}</span>
       <p>${esc(a.description)}</p>
