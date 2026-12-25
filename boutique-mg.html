@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOUTIQUE MG</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0f1e36;--mute:#5a6b85;--line:#dbe3f0;--blue:#1759d6;--soft:#e8f0fe;--red:#c0262d;--ombre:0 6px 20px #0f1e3614}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1220;--card:#152035;--ink:#eef3fc;--mute:#9fb0cc;--line:#263552;--blue:#6ea0ff;--soft:#1b2d52;--red:#ff8a80;--ombre:0 6px 20px #0006}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+header{position:relative;background:linear-gradient(135deg,#0b3a96,#1c6ee8);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 24px 24px}
+h1{font-size:25px;font-weight:800;letter-spacing:.02em;padding-right:52px}
+header p{font-size:14px;opacity:.85}
+h2{font-size:22px;margin-bottom:14px}h3{font-size:18px;line-height:1.3}
+main{max-width:760px;margin:auto;padding:18px 16px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%}
+input,select,textarea{margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #1759d633}
+button{font-weight:600;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.6}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ok{background:#1759d6;color:#fff;border-color:#1759d6;box-shadow:0 6px 16px #1759d64d}
+.sup{color:var(--red)}
+#liste{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.article{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--ombre)}
+.article:hover{transform:translateY(-3px)}
+.article img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.article div{padding:16px;overflow-wrap:anywhere}
+.prix{display:block;color:var(--blue);font-size:24px;font-weight:800;margin:4px 0 6px}
+.mute{color:var(--mute);font-size:14px;margin:8px 0 12px}
+.article a{display:block;text-align:center;background:var(--soft);color:var(--blue);font-weight:700;text-decoration:none;border-radius:12px;padding:12px}
+.article button{margin-top:8px}
+.avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;border:4px solid var(--blue)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--ombre)}
+nav button{border:0;padding:7px;font-size:13px;color:var(--mute)}
+nav button.actif{background:var(--soft);color:var(--blue)}
+nav button svg{display:block;margin:0 auto 2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#theme{position:absolute;right:16px;top:calc(22px + env(safe-area-inset-top));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#ffffff26;color:#fff}
+#theme svg{display:block;margin:auto}
+#msg{position:fixed;left:16px;right:16px;bottom:100px;background:#0f1e36;color:#fff;padding:13px;border-radius:12px;display:none;text-align:center;animation:monter .3s}
+[hidden]{display:none!important}
+body,input,select,textarea,button,.article,nav{transition:background-color .35s,color .35s,border-color .35s,transform .15s,box-shadow .2s}
+.entree>*,.entree .article{animation:monter .45s backwards}
+.entree .article:nth-child(2){animation-delay:.08s}
+.entree .article:nth-child(3){animation-delay:.16s}
+.etincelle{position:fixed;left:50%;top:50%;width:9px;height:14px;pointer-events:none;z-index:9}
+@keyframes monter{from{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.article .social{padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+.article .social button{margin:0;padding:9px 4px;font-size:14px}
+.article .social .actif{background:var(--soft);color:var(--blue);border-color:var(--blue)}
+.article .social .actif svg{fill:currentColor}
+.article .coms{padding:10px 0 0}
+.article .com{background:var(--soft);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:14px}
+.article .com button{width:auto;border:0;background:none;padding:2px 0;margin:0;font-size:13px}
+.coms input{margin-bottom:8px}
+svg.verif{width:18px;height:18px;fill:#1759d6;stroke:none;margin-left:4px}svg.verif path{fill:none;stroke:#fff;stroke-width:2.5}
+</style>
+</head>
+<body>
+<header><button id="theme" type="button" aria-label="Changer de thème"></button><h1>BOUTIQUE MG</h1><p>Achetez et vendez votre matériel près de chez vous</p></header>
+<main id="vue"></main>
+<nav id="nav" hidden>
+  <button data-page="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Annonces</button>
+  <button data-page="publier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Publier</button>
+  <button data-page="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Profil</button>
+</nav>
+<div id="msg" role="status"></div>
+
+<script type="application/json" id="config">
+{"devise":"$","categories":["Outils à main","Électroportatif","Construction","Jardinage","Mécanique","Autre"]}
+</script>
+
+<script>
+const CFG = JSON.parse(document.getElementById('config').textContent);
+const $ = id => document.getElementById(id);
+const memoire = {};
+function lire(cle, defaut){
+  try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; }
+  catch { return memoire[cle] ?? defaut; }
+}
+function ecrire(cle, val){
+  memoire[cle] = val;
+  try { localStorage.setItem(cle, JSON.stringify(val)); return true; }
+  catch { dire("Stockage plein ou bloqué : non enregistré"); return false; }
+}
+const DB_URL = 'https://boutique-mg-tsiarolucky33-a11y.aws-ap-northeast-1.turso.io/v2/pipeline';
+// ATTENTION : jeton visible par tous. Pour les essais seulement.
+const DB_TOKEN = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTgxOTUzOTgsImlkIjoiMDFhMmFjY2MtMmYwMS03ZTY4LTlhYTAtMzYyNjU0NjA4Y2Q2Iiwia2lkIjoiajlrNGdRaldLVFllUFNUcGc5c3YyaHJOaDRkekYyZTl6VWRHUUxtbzkwOCIsInJpZCI6ImEwZTZlNmRiLWVhMjgtNDRjMS1hZmRmLTM5NGVmOWY2MTEwMiJ9.4ewFTIaUIvtnO0cFLtpRuFnq4TSQ2fWvWvo11TXsJZyrj9aEM8zbtC3NBoaOvgqglC0n3s2s9YEvZtjYCb-SAg';
+
+async function sql(requete, args = []){
+  const r = await fetch(DB_URL, {
+    method: 'POST',
+    headers: {Authorization: 'Bearer ' + DB_TOKEN, 'Content-Type': 'application/json'},
+    body: JSON.stringify({requests: [
+      {type: 'execute', stmt: {sql: requete, args: args.map(v => ({type: 'text', value: String(v ?? '')}))}},
+      {type: 'close'}
+    ]})
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const res = (await r.json()).results[0];
+  if (res.type !== 'ok') throw new Error(res.error.message);
+  const {cols, rows} = res.response.result;
+  return rows.map(l => Object.fromEntries(cols.map((c, i) => [c.name, l[i].value ?? ''])));
+}
+
+const BADGE = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Vérifié"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>';
+async function preparer(){
+  await sql('CREATE TABLE IF NOT EXISTS verifies(email TEXT PRIMARY KEY)');
+  await sql('CREATE TABLE IF NOT EXISTS reactions(article TEXT, email TEXT, type TEXT, PRIMARY KEY(article,email))');
+  await sql('CREATE TABLE IF NOT EXISTS commentaires(id TEXT PRIMARY KEY, article TEXT, email TEXT, texte TEXT)');
+  await sql('CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, sel TEXT, mdp TEXT, nom TEXT, numero TEXT, lieu TEXT, bio TEXT, avatar TEXT)');
+  await sql('CREATE TABLE IF NOT EXISTS articles(id TEXT PRIMARY KEY, auteur TEXT, titre TEXT, prix TEXT, numero TEXT, lieu TEXT, categorie TEXT, description TEXT, image TEXT)');
+}
+
+let profil = null, articles = [];
+let reactions = [], commentaires = [];
+const ouverts = new Set();
+const TYPES = [
+  ['aime', 'J’aime', '<path d="M7 11v10H3V11zM7 11l4-8c2 0 3 1 3 3l-1 4h6c1.500 0 2.300 1 2 2.500l-1.500 7c-.3 1-1 1.500-2 1.500H7"/>'],
+  ['adore', 'J’adore', '<path d="M12 21S3 15 3 8.500C3 3 10 2 12 7c2-5 9-4 9 1.500C21 15 12 21 12 21z"/>']
+];
+
+function social(a){
+  const liste = commentaires.filter(c => c.article === a.id);
+  const boutons = TYPES.map(([type, nom, d]) => {
+    const r = reactions.filter(x => x.article === a.id && x.type === type);
+    const actif = r.some(x => x.email === session);
+    return `<button class="${actif ? 'actif' : ''}" aria-pressed="${actif}" data-react="${type}" data-art="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg> ${nom} ${r.length || ''}</button>`;
+  }).join('');
+  const zone = ouverts.has(a.id) ? `<div class="coms">
+    ${liste.map(c => `<div class="com"><b>${esc(c.nom)}</b>${c.verifie ? BADGE : ''}<br>${esc(c.texte)}
+      ${c.email === session ? `<br><button class="sup" data-supcom="${esc(c.id)}">Supprimer</button>` : ''}</div>`).join('')}
+    <form data-art="${esc(a.id)}"><input placeholder="Écrire un commentaire" aria-label="Commentaire" maxlength="300" required><button class="ok">Envoyer</button></form>
+  </div>` : '';
+  return `<div class="social">${boutons}<button data-voir="${esc(a.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/></svg> ${liste.length || ''} Avis</button></div>${zone}`;
+}
+
+function redessiner(){
+  $('vue').classList.remove('entree');
+  if ($('liste')) filtrer();
+}
+
+async function charger(){
+  profil = session ? (await sql('SELECT u.*, v.email AS verifie FROM (SELECT email,nom,numero,lieu,bio,avatar FROM users WHERE email=?) u LEFT JOIN verifies v ON v.email=u.email', [session]))[0] : null;
+  if (profil) articles = await sql('SELECT a.*, u.nom AS vendeur, v.email AS verifie FROM articles a LEFT JOIN users u ON u.email=a.auteur LEFT JOIN verifies v ON v.email=a.auteur ORDER BY a.id DESC LIMIT 50');
+  if (profil){
+    reactions = await sql('SELECT article,email,type FROM reactions');
+    commentaires = await sql('SELECT c.*, u.nom, v.email AS verifie FROM commentaires c LEFT JOIN users u ON u.email=c.email LEFT JOIN verifies v ON v.email=c.email ORDER BY c.id');
+  }
+}
+async function actualiser(){
+  try { await charger(); afficher(); }
+  catch (e) { console.error(e); dire('Connexion à la base impossible'); }
+}
+let session = lire('session', null), page = 'accueil', edition = null;
+const moi = () => profil;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function dire(texte){
+  $('msg').textContent = texte;
+  $('msg').style.display = 'block';
+  clearTimeout(dire.t);
+  dire.t = setTimeout(() => $('msg').style.display = 'none', 2500);
+}
+
+// Mot de passe haché avec un sel (PBKDF2)
+async function empreinte(mdp, sel){
+  const enc = new TextEncoder();
+  const cle = await crypto.subtle.importKey('raw', enc.encode(mdp), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:enc.encode(sel), iterations:100000}, cle, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Réduit la photo pour économiser la mémoire du téléphone
+function photo(input){
+  return new Promise((ok, non) => {
+    const f = input.files[0];
+    if (!f) return ok('');
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const r = Math.min(1, 700 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * r; c.height = img.height * r;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', .7));
+    };
+    img.onerror = () => { dire("Image illisible"); non(); };
+    img.src = url;
+  });
+}
+
+const champ = (id, nom, val = '', type = 'text', requis = 'required') =>
+  `<label for="${id}">${nom}</label><input id="${id}" type="${type}" value="${esc(val)}" ${requis}>`;
+
+function carte(a){
+  const mien = a.auteur === session;
+  return `<article class="article">
+    ${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.titre)}">` : ''}
+    <div>
+      <h3>${esc(a.titre)}</h3>
+      <span class="prix">${esc(a.prix)} ${CFG.devise}</span>
+      <p>${esc(a.description)}</p>
+      <p class="mute">Catégorie : ${esc(a.categorie)}<br>Lieu : ${esc(a.lieu)}<br>Vendeur : ${esc(a.vendeur)}${a.verifie ? BADGE : ''}</p>
+      <p><a href="tel:${esc(a.numero.replace(/[^\d+]/g,''))}">Appeler ${esc(a.numero)}</a></p>
+      ${social(a)}
+      ${mien ? `<button data-modif="${esc(a.id)}">Modifier</button> <button class="sup" data-sup="${esc(a.id)}">Supprimer</button>` : ''}
+    </div>
+  </article>`;
+}
+
+function filtrer(){
+  const q = $('q').value.toLowerCase(), cat = $('cat').value;
+  const liste = articles.filter(a =>
+    (!cat || a.categorie === cat) &&
+    (a.titre + ' ' + a.lieu + ' ' + a.description).toLowerCase().includes(q));
+  $('liste').innerHTML = liste.map(carte).join('') ||
+    '<p>Aucune annonce. Touchez « Publier » pour ajouter la vôtre.</p>';
+}
+
+const options = choix => CFG.categories.map(c =>
+  `<option ${c === choix ? 'selected' : ''}>${c}</option>`).join('');
+
+function theme(t){
+  document.documentElement.dataset.theme = t;
+  $('theme').innerHTML = '<svg viewBox="0 0 24 24">' + (t === 'dark'
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+    : '<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>') + '</svg>';
+}
+theme(lire('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  theme(t); ecrire('theme', t);
+};
+
+// Relance l'animation d'entrée de la page
+function animer(){
+  const v = $('vue');
+  v.classList.remove('entree'); void v.offsetWidth; v.classList.add('entree');
+}
+
+function confettis(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 50; i++){
+    const e = document.createElement('i');
+    e.className = 'etincelle';
+    e.style.background = ['#1759d6','#6ea0ff','#e5484d','#30a46c'][i % 4];
+    document.body.append(e);
+    const x = (Math.random() - .5) * 360, y = (Math.random() - .7) * 500;
+    e.animate([
+      {transform: 'none', opacity: 1},
+      {transform: `translate(${x}px,${y}px) rotate(${x * 3}deg)`, opacity: 0}
+    ], {duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.4,1)'}).onfinish = () => e.remove();
+  }
+}
+
+function afficher(){
+  animer();
+  const u = moi(), v = $('vue');
+  $('nav').hidden = !u;
+  if (!u) return connexion(false);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('actif', b.dataset.page === page));
+
+  if (page === 'accueil'){
+    v.innerHTML = `<input id="q" placeholder="Chercher un outil ou une ville" aria-label="Chercher">
+      <select id="cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>${options()}</select>
+      <div id="liste"></div>`;
+    $('q').oninput = $('cat').onchange = () => { $('vue').classList.remove('entree'); filtrer(); };
+    filtrer();
+  }
+
+  if (page === 'publier'){
+    const a = articles.find(x => x.id === edition) || {numero: u.numero, lieu: u.lieu};
+    v.innerHTML = `<h2>${edition ? 'Modifier l’annonce' : 'Publier un matériel'}</h2>
+    <form id="f">
+      ${champ('titre','Nom du matériel',a.titre)}
+      ${champ('prix','Prix (' + CFG.devise + ')',a.prix,'number')}
+      ${champ('numero','Numéro de téléphone',a.numero,'tel')}
+      ${champ('lieu','Place (ville, quartier)',a.lieu)}
+      <label for="categorie">Catégorie</label><select id="categorie">${options(a.categorie)}</select>
+      <label for="description">Description</label><textarea id="description" rows="3">${esc(a.description)}</textarea>
+      ${champ('image','Photo','','file','accept="image/*"')}
+      <button class="ok">${edition ? 'Enregistrer' : 'Publier'}</button>
+    </form>`;
+    $('prix').min = 0; $('prix').step = 'any';
+    $('f').onsubmit = async e => {
+      e.preventDefault();
+      const image = await photo($('image'));
+      const v = ['titre','prix','numero','lieu','categorie','description'].map(k => $(k).value.trim());
+      v.push(image || a.image || '');
+      const bouton = e.target.querySelector('button');
+      bouton.disabled = true;
+      try {
+        if (edition) await sql('UPDATE articles SET titre=?,prix=?,numero=?,lieu=?,categorie=?,description=?,image=? WHERE id=? AND auteur=?', [...v, edition, session]);
+        else await sql('INSERT INTO articles(titre,prix,numero,lieu,categorie,description,image,id,auteur) VALUES(?,?,?,?,?,?,?,?,?)', [...v, Date.now(), session]);
+      } catch (err) { console.error(err); bouton.disabled = false; return dire('Échec de l’enregistrement'); }
+      dire(edition ? 'Enregistré' : 'Publié');
+      if (!edition) confettis();
+      edition = null; page = 'accueil'; await actualiser();
+    };
+  }
+
+  if (page === 'profil'){
+    v.innerHTML = `<h2>Mon profil ${u.verifie ? BADGE : ''}</h2>
+    ${u.avatar ? `<img class="avatar" src="${esc(u.avatar)}" alt="Ma photo">` : ''}
+    <form id="f">
+      ${champ('nom','Nom',u.nom)}
+      ${champ('numero','Numéro',u.numero,'tel','')}
+      ${champ('lieu','Place',u.lieu,'text','')}
+      <label for="bio">À propos de moi</label><textarea id="bio" rows="3">${esc(u.bio)}</textarea>
+      ${champ('avatar','Photo de profil','','file','accept="image/*"')}
+      <button class="ok">Enregistrer</button>
+    </form><br><button id="sortir">Se déconnecter</button>`;
+    $('f').onsubmit = async e => {
+      e.preventDefault();
+      const img = await photo($('avatar'));
+      try {
+        await sql('UPDATE users SET nom=?,numero=?,lieu=?,bio=?,avatar=? WHERE email=?',
+          [...['nom','numero','lieu','bio'].map(k => $(k).value.trim()), img || u.avatar, session]);
+        dire('Profil enregistré');
+        await actualiser();
+      } catch (err) { console.error(err); dire('Échec de l’enregistrement'); }
+    };
+    $('sortir').onclick = () => { session = null; profil = null; ecrire('session', null); page = 'accueil'; afficher(); };
+  }
+}
+
+function connexion(inscription){
+  animer();
+  $('vue').innerHTML = `<h2>${inscription ? 'Inscription' : 'Se connecter'}</h2>
+  <form id="f">
+    ${inscription ? champ('nom','Nom') : ''}
+    ${champ('email','E-mail','','email')}
+    ${champ('mdp','Mot de passe (6 caractères minimum)','','password','required minlength="6"')}
+    <button class="ok">${inscription ? 'Créer mon compte' : 'Se connecter'}</button>
+  </form><br>
+  <button id="autre">${inscription ? 'J’ai déjà un compte' : 'Créer un compte'}</button>`;
+  $('autre').onclick = () => connexion(!inscription);
+  $('f').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('email').value.trim().toLowerCase(), mdp = $('mdp').value;
+    try {
+      const u = (await sql('SELECT sel,mdp FROM users WHERE email=?', [email]))[0];
+      if (inscription){
+        if (u) return dire('Ce compte existe déjà');
+        const sel = [...crypto.getRandomValues(new Uint8Array(16))].join('-');
+        await sql('INSERT INTO users(email,sel,mdp,nom) VALUES(?,?,?,?)', [email, sel, await empreinte(mdp, sel), $('nom').value.trim()]);
+      } else if (!u || u.mdp !== await empreinte(mdp, u.sel)) return dire('E-mail ou mot de passe incorrect');
+      session = email; ecrire('session', email); page = 'accueil';
+      await actualiser();
+    } catch (err) { console.error(err); dire('Connexion à la base impossible'); }
+  };
+}
+
+$('vue').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const {react, art, voir, supcom} = b.dataset;
+  if (voir){ ouverts.has(voir) ? ouverts.delete(voir) : ouverts.add(voir); return redessiner(); }
+  if (!react && !supcom) return;
+  b.disabled = true;
+  try {
+    if (supcom) await sql('DELETE FROM commentaires WHERE id=? AND email=?', [supcom, session]);
+    else if (reactions.some(r => r.article === art && r.email === session && r.type === react))
+      await sql('DELETE FROM reactions WHERE article=? AND email=?', [art, session]);
+    else await sql('INSERT OR REPLACE INTO reactions(article,email,type) VALUES(?,?,?)', [art, session, react]);
+    await charger(); redessiner();
+  } catch (err) { console.error(err); b.disabled = false; dire('Action impossible'); }
+});
+$('vue').addEventListener('submit', async e => {
+  const art = e.target.dataset.art;
+  if (!art) return;
+  e.preventDefault();
+  const texte = e.target.querySelector('input').value.trim();
+  if (!texte) return;
+  const b = e.target.querySelector('button');
+  b.disabled = true;
+  try {
+    await sql('INSERT INTO commentaires(id,article,email,texte) VALUES(?,?,?,?)', [Date.now() + '-' + Math.random().toString(36).slice(2,7), art, session, texte]);
+    await charger(); redessiner();
+  } catch (err) { console.error(err); b.disabled = false; dire('Commentaire non envoyé'); }
+});
+
+$('nav').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  page = b.dataset.page; edition = null; afficher();
+  if (page === 'accueil') actualiser();
+};
+$('vue').addEventListener('click', async e => {
+  const {modif, sup} = e.target.dataset;
+  if (modif){ edition = modif; page = 'publier'; afficher(); }
+  if (sup){
+    // Deux touches pour confirmer la suppression
+    if (!e.target.dataset.sur){ e.target.dataset.sur = 1; e.target.textContent = 'Confirmer la suppression'; return; }
+    try { await sql('DELETE FROM articles WHERE id=? AND auteur=?', [sup, session]); await actualiser(); }
+    catch (err) { console.error(err); dire('Échec de la suppression'); }
+  }
+});
+afficher();
+preparer().then(actualiser).catch(e => { console.error(e); dire('Connexion à la base impossible'); });
+</script>
+</body>
+</html>
