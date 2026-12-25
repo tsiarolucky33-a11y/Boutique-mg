@@ -60,6 +60,22 @@ body,input,select,textarea,button,.article,nav{transition:background-color .35s,
 .article .com button{width:auto;border:0;background:none;padding:2px 0;margin:0;font-size:13px}
 .coms input{margin-bottom:8px}
 svg.verif{width:18px;height:18px;fill:#1759d6;stroke:none;margin-left:4px}svg.verif path{fill:none;stroke:#fff;stroke-width:2.5}
+.couv{display:block;height:170px;margin:-18px -16px 0;background:linear-gradient(135deg,#0b3a96,#6ea0ff) center/cover}
+.pdp{width:132px;height:132px;border-radius:50%;margin:-66px auto 10px;border:5px solid var(--bg);background:var(--soft) center/cover;position:relative;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--blue)}
+.centre{text-align:center;overflow-wrap:anywhere}
+.stats{color:var(--mute);margin:4px 0 8px}.stats b{color:var(--ink)}
+.duo{display:flex;gap:8px;margin:14px 0}
+.infos{list-style:none;border-block:1px solid var(--line);padding:8px 0;margin-bottom:16px;overflow-wrap:anywhere}
+.infos li{padding:8px 0}.infos svg{margin-right:12px}
+.article .cmd{padding:10px 0 0}
+.notif{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.notif.neuf{border-color:var(--blue);background:var(--soft)}
+.mini{flex:none;width:56px;height:56px;border-radius:50%;background:var(--card) center/cover;display:grid;place-items:center;font-weight:800;color:var(--blue)}
+.notif a{display:inline-block;background:#1759d6;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:8px 14px;margin:8px 6px 0 0}
+#compte{background:#c0262d;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
+nav button{font-size:12px}
+.auth{max-width:380px;margin:auto;min-height:calc(100vh - 240px);min-height:calc(100dvh - 240px);display:flex;flex-direction:column;justify-content:center;text-align:center}
+.auth input{text-align:center}
 </style>
 </head>
 <body>
@@ -68,6 +84,7 @@ svg.verif{width:18px;height:18px;fill:#1759d6;stroke:none;margin-left:4px}svg.ve
 <nav id="nav" hidden>
   <button data-page="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Annonces</button>
   <button data-page="publier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Publier</button>
+  <button data-page="notifs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/></svg>Notifications<span id="compte" hidden></span></button>
   <button data-page="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Profil</button>
 </nav>
 <div id="msg" role="status"></div>
@@ -110,7 +127,67 @@ async function sql(requete, args = []){
 }
 
 const BADGE = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Vérifié"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>';
+let commandes = [], couverture = '', modifier = false;
+const commander = new Set();
+
+const fond = url => url && /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(url) ? `style="background-image:url(${url})"` : '';
+
+function compter(){
+  const n = commandes.filter(c => c.lu !== '1').length;
+  $('compte').textContent = n;
+  $('compte').hidden = !n;
+}
+async function chargerCommandes(){
+  commandes = await sql('SELECT c.*, u.nom, u.avatar, v.email AS verifie FROM commandes c LEFT JOIN users u ON u.email=c.acheteur LEFT JOIN verifies v ON v.email=c.acheteur WHERE c.vendeur=? ORDER BY c.id DESC LIMIT 50', [session]);
+  compter();
+}
+
+function zoneCommande(a){
+  if (a.auteur === session) return '';
+  return `<button class="ok" data-commander="${esc(a.id)}">Commander</button>` + (commander.has(a.id) ? `
+    <form class="cmd" data-cmd="${esc(a.id)}">
+      <input name="numero" type="tel" placeholder="Votre numéro" aria-label="Votre numéro" value="${esc(profil.numero)}" required>
+      <input name="lieu" placeholder="Place (lieu de livraison)" aria-label="Place" value="${esc(profil.lieu)}" required>
+      <button class="ok">Envoyer</button>
+    </form>` : '');
+}
+
+function pageNotifs(){
+  $('vue').innerHTML = '<h2>Notifications</h2>' + (commandes.map(c => {
+    const tel = esc(String(c.numero).replace(/[^\d+]/g, ''));
+    return `<div class="notif ${c.lu === '1' ? '' : 'neuf'}">
+      <div class="mini" ${fond(c.avatar)}>${fond(c.avatar) ? '' : esc(String(c.nom || '?')[0])}</div>
+      <div><b>${esc(c.nom)}</b>${c.verifie ? BADGE : ''}<br>a commandé <b>${esc(c.titre)}</b>
+      <br>Numéro : ${esc(c.numero)}<br>Place : ${esc(c.lieu)}<br>
+      <a href="tel:${tel}">Contacter</a><a href="sms:${tel}">SMS</a></div></div>`;
+  }).join('') || '<p>Aucune notification.</p>');
+}
+
+async function ouvrirNotifs(){
+  try {
+    await chargerCommandes();
+    if (page !== 'notifs') return;
+    pageNotifs();
+    await sql("UPDATE commandes SET lu='1' WHERE vendeur=?", [session]);
+    commandes.forEach(c => c.lu = '1');
+    compter();
+  } catch (e) { console.error(e); dire('Connexion à la base impossible'); }
+}
+
+// Vérifie les nouvelles commandes toutes les 30 secondes
+setInterval(async () => {
+  if (!profil) return;
+  const avant = commandes[0]?.id;
+  try { await chargerCommandes(); } catch { return; }
+  if (commandes[0] && commandes[0].id !== avant && commandes[0].lu !== '1'){
+    dire('Nouvelle commande reçue');
+    if (page === 'notifs') ouvrirNotifs();
+  }
+}, 30000);
+
 async function preparer(){
+  await sql('CREATE TABLE IF NOT EXISTS commandes(id TEXT PRIMARY KEY, article TEXT, acheteur TEXT, vendeur TEXT, titre TEXT, numero TEXT, lieu TEXT, lu TEXT)');
+  await sql('CREATE TABLE IF NOT EXISTS couvertures(email TEXT PRIMARY KEY, image TEXT)');
   await sql('CREATE TABLE IF NOT EXISTS verifies(email TEXT PRIMARY KEY)');
   await sql('CREATE TABLE IF NOT EXISTS reactions(article TEXT, email TEXT, type TEXT, PRIMARY KEY(article,email))');
   await sql('CREATE TABLE IF NOT EXISTS commentaires(id TEXT PRIMARY KEY, article TEXT, email TEXT, texte TEXT)');
@@ -144,12 +221,15 @@ function social(a){
 function redessiner(){
   $('vue').classList.remove('entree');
   if ($('liste')) filtrer();
+  if ($('mes')) $('mes').innerHTML = articles.filter(a => a.auteur === session).map(carte).join('');
 }
 
 async function charger(){
   profil = session ? (await sql('SELECT u.*, v.email AS verifie FROM (SELECT email,nom,numero,lieu,bio,avatar FROM users WHERE email=?) u LEFT JOIN verifies v ON v.email=u.email', [session]))[0] : null;
   if (profil) articles = await sql('SELECT a.*, u.nom AS vendeur, v.email AS verifie FROM articles a LEFT JOIN users u ON u.email=a.auteur LEFT JOIN verifies v ON v.email=a.auteur ORDER BY a.id DESC LIMIT 50');
   if (profil){
+    await chargerCommandes();
+    couverture = (await sql('SELECT image FROM couvertures WHERE email=?', [session]))[0]?.image || '';
     reactions = await sql('SELECT article,email,type FROM reactions');
     commentaires = await sql('SELECT c.*, u.nom, v.email AS verifie FROM commentaires c LEFT JOIN users u ON u.email=c.email LEFT JOIN verifies v ON v.email=c.email ORDER BY c.id');
   }
@@ -209,6 +289,7 @@ function carte(a){
       <p>${esc(a.description)}</p>
       <p class="mute">Catégorie : ${esc(a.categorie)}<br>Lieu : ${esc(a.lieu)}<br>Vendeur : ${esc(a.vendeur)}${a.verifie ? BADGE : ''}</p>
       <p><a href="tel:${esc(a.numero.replace(/[^\d+]/g,''))}">Appeler ${esc(a.numero)}</a></p>
+      ${zoneCommande(a)}
       ${social(a)}
       ${mien ? `<button data-modif="${esc(a.id)}">Modifier</button> <button class="sup" data-sup="${esc(a.id)}">Supprimer</button>` : ''}
     </div>
@@ -306,41 +387,64 @@ function afficher(){
     };
   }
 
+  if (page === 'notifs') pageNotifs();
+
   if (page === 'profil'){
-    v.innerHTML = `<h2>Mon profil ${u.verifie ? BADGE : ''}</h2>
-    ${u.avatar ? `<img class="avatar" src="${esc(u.avatar)}" alt="Ma photo">` : ''}
-    <form id="f">
+    const miens = articles.filter(a => a.auteur === session);
+    const recues = reactions.filter(r => miens.some(a => a.id === r.article)).length;
+    v.innerHTML = `<div class="couv" ${fond(couverture)}></div>
+    <div class="pdp" ${fond(u.avatar)}>${fond(u.avatar) ? '' : esc(String(u.nom || '?')[0])}</div>
+    <div class="centre">
+      <h2>${esc(u.nom)}${u.verifie ? BADGE : ''}</h2>
+      <p class="stats"><b>${miens.length}</b> publications · <b>${recues}</b> réactions · <b>${commandes.length}</b> commandes</p>
+      <p>${esc(u.bio)}</p>
+    </div>
+    <div class="duo"><button class="ok" id="editer">Modifier le profil</button><button id="ajouter">Publier</button></div>
+    ${modifier ? `<form id="f">
       ${champ('nom','Nom',u.nom)}
       ${champ('numero','Numéro',u.numero,'tel','')}
       ${champ('lieu','Place',u.lieu,'text','')}
       <label for="bio">À propos de moi</label><textarea id="bio" rows="3">${esc(u.bio)}</textarea>
       ${champ('avatar','Photo de profil','','file','accept="image/*"')}
+      ${champ('couv','Photo de couverture','','file','accept="image/*"')}
       <button class="ok">Enregistrer</button>
-    </form><br><button id="sortir">Se déconnecter</button>`;
-    $('f').onsubmit = async e => {
+    </form><br>` : ''}
+    <h3>Informations personnelles</h3>
+    <ul class="infos">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>${esc(u.lieu || 'Place non renseignée')}</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg>${esc(u.numero || 'Numéro non renseigné')}</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>${esc(u.email)}</li>
+    </ul>
+    <h3>Mes publications</h3><br><div id="mes"></div><br><button id="sortir">Se déconnecter</button>`;
+    redessiner();
+    $('editer').onclick = () => { modifier = !modifier; afficher(); };
+    $('ajouter').onclick = () => { page = 'publier'; edition = null; afficher(); };
+    if (modifier) $('f').onsubmit = async e => {
       e.preventDefault();
-      const img = await photo($('avatar'));
       try {
+        const img = await photo($('avatar')), c = await photo($('couv'));
         await sql('UPDATE users SET nom=?,numero=?,lieu=?,bio=?,avatar=? WHERE email=?',
           [...['nom','numero','lieu','bio'].map(k => $(k).value.trim()), img || u.avatar, session]);
+        if (c) await sql('INSERT OR REPLACE INTO couvertures(email,image) VALUES(?,?)', [session, c]);
+        modifier = false;
         dire('Profil enregistré');
         await actualiser();
       } catch (err) { console.error(err); dire('Échec de l’enregistrement'); }
     };
-    $('sortir').onclick = () => { session = null; profil = null; ecrire('session', null); page = 'accueil'; afficher(); };
+    $('sortir').onclick = () => { session = null; profil = null; commandes = []; compter(); ecrire('session', null); page = 'accueil'; afficher(); };
   }
 }
 
 function connexion(inscription){
   animer();
-  $('vue').innerHTML = `<h2>${inscription ? 'Inscription' : 'Se connecter'}</h2>
+  $('vue').innerHTML = `<div class="auth"><h2>${inscription ? 'Inscription' : 'Se connecter'}</h2>
   <form id="f">
     ${inscription ? champ('nom','Nom') : ''}
     ${champ('email','E-mail','','email')}
     ${champ('mdp','Mot de passe (6 caractères minimum)','','password','required minlength="6"')}
     <button class="ok">${inscription ? 'Créer mon compte' : 'Se connecter'}</button>
   </form><br>
-  <button id="autre">${inscription ? 'J’ai déjà un compte' : 'Créer un compte'}</button>`;
+  <button id="autre">${inscription ? 'J’ai déjà un compte' : 'Créer un compte'}</button></div>`;
   $('autre').onclick = () => connexion(!inscription);
   $('f').onsubmit = async e => {
     e.preventDefault();
@@ -387,11 +491,32 @@ $('vue').addEventListener('submit', async e => {
   } catch (err) { console.error(err); b.disabled = false; dire('Commentaire non envoyé'); }
 });
 
+$('vue').addEventListener('click', e => {
+  const id = e.target.closest('button')?.dataset.commander;
+  if (!id) return;
+  commander.has(id) ? commander.delete(id) : commander.add(id);
+  redessiner();
+});
+$('vue').addEventListener('submit', async e => {
+  const id = e.target.dataset.cmd;
+  if (!id) return;
+  e.preventDefault();
+  const a = articles.find(x => x.id === id), f = e.target, b = f.querySelector('button');
+  if (!a) return;
+  b.disabled = true;
+  try {
+    await sql("INSERT INTO commandes(id,article,acheteur,vendeur,titre,numero,lieu,lu) VALUES(?,?,?,?,?,?,?,'0')",
+      [Date.now() + '-' + Math.random().toString(36).slice(2,7), id, session, a.auteur, a.titre, f.numero.value.trim(), f.lieu.value.trim()]);
+    commander.delete(id); redessiner(); dire('Commande envoyée au vendeur');
+  } catch (err) { console.error(err); b.disabled = false; dire('Commande non envoyée'); }
+});
+
 $('nav').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
   page = b.dataset.page; edition = null; afficher();
-  if (page === 'accueil') actualiser();
+  if (page === 'accueil' || page === 'profil') actualiser();
+  if (page === 'notifs') ouvrirNotifs();
 };
 $('vue').addEventListener('click', async e => {
   const {modif, sup} = e.target.dataset;
